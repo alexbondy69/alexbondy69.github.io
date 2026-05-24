@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QCM — Équations Nucléaires et Chimiques</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --surface2: #f0efe9;
+    --border: rgba(0,0,0,0.10);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #888780;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --blue-mid: #378ADD;
+    --blue-dark: #0C447C;
+    --green: #3B6D11;
+    --green-light: #EAF3DE;
+    --green-mid: #639922;
+    --red: #A32D2D;
+    --red-light: #FCEBEB;
+    --red-mid: #E24B4A;
+    --amber: #633806;
+    --amber-light: #FAEEDA;
+    --amber-mid: #EF9F27;
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --purple: #3C3489;
+    --purple-light: #EEEDFE;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── CHEAT OVERLAY ── */
+  #cheatOverlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(130,20,20,0.97); z-index: 9999;
+    align-items: center; justify-content: center; flex-direction: column;
+    text-align: center; padding: 2rem; color: #fff;
+  }
+  #cheatOverlay.visible { display: flex; }
+  .cheat-icon { font-size: 56px; margin-bottom: 1rem; }
+  #cheatOverlay h2 { font-size: 24px; font-weight: 600; margin-bottom: 0.5rem; }
+  #cheatOverlay p { font-size: 15px; opacity: 0.85; margin-bottom: 1.5rem; max-width: 420px; line-height: 1.6; }
+  #cheatCountMsg { font-size: 13px; opacity: 0.65; margin-top: 0.5rem; }
+  .btn-return {
+    padding: 0.65rem 2rem; background: white; color: #8B1A1A;
+    border: none; border-radius: var(--radius-sm); font-size: 15px; font-weight: 600;
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: opacity 0.15s;
+  }
+  .btn-return:hover { opacity: 0.88; }
+
+  /* ── INTRO ── */
+  .intro-wrap { max-width: 620px; margin: 0 auto; }
+  .intro-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 2.25rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .chapter-badge {
+    display: inline-block;
+    background: var(--blue-light); color: var(--blue-dark);
+    font-size: 11px; font-weight: 600; padding: 4px 12px;
+    border-radius: 20px; letter-spacing: 0.07em;
+    text-transform: uppercase; margin-bottom: 1.1rem;
+  }
+  .intro-card h1 { font-size: 24px; font-weight: 600; margin-bottom: 0.4rem; }
+  .intro-subtitle { color: var(--text2); font-size: 14px; margin-bottom: 1.75rem; }
+
+  .rules-block {
+    background: var(--surface2); border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem; margin-bottom: 1.25rem;
+  }
+  .rules-block h3 {
+    font-size: 11px; font-weight: 600; color: var(--text3);
+    text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.75rem;
+  }
+  .rule-row { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  .rule-item { display: flex; align-items: center; gap: 7px; font-size: 13px; }
+  .rule-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .dot-green { background: var(--green-mid); }
+  .dot-red { background: var(--red-mid); }
+  .dot-gray { background: #888780; }
+
+  .warning-block {
+    background: var(--amber-light);
+    border-left: 3px solid var(--amber-mid);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 0.9rem 1.1rem; font-size: 13px; color: var(--amber);
+    margin-bottom: 1.5rem; line-height: 1.6;
+  }
+  .warning-block strong { display: block; margin-bottom: 0.3rem; font-size: 13px; }
+
+  .name-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+  .field-group label {
+    display: block; font-size: 12px; font-weight: 500;
+    color: var(--text2); margin-bottom: 5px;
+  }
+  .field-group input {
+    width: 100%; padding: 0.55rem 0.85rem; font-size: 14px;
+    border: 1px solid var(--border2); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--text);
+    font-family: 'DM Sans', sans-serif; outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .field-group input:focus {
+    border-color: var(--blue-mid);
+    box-shadow: 0 0 0 3px rgba(55,138,221,0.15);
+  }
+
+  .btn-start {
+    width: 100%; padding: 0.8rem; font-size: 15px; font-weight: 600;
+    background: var(--blue); color: white; border: none;
+    border-radius: var(--radius-sm); cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-start:hover:not(:disabled) { background: var(--blue-dark); }
+  .btn-start:active:not(:disabled) { transform: scale(0.99); }
+  .btn-start:disabled {
+    background: var(--surface2); color: var(--text3); cursor: not-allowed;
+  }
+
+  /* ── QUIZ ── */
+  .quiz-wrap { max-width: 700px; margin: 0 auto; }
+  .quiz-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1rem; flex-wrap: wrap; gap: 8px;
+  }
+  .student-label { font-size: 13px; color: var(--text2); font-weight: 500; }
+  .clock {
+    font-family: 'DM Mono', monospace; font-size: 19px; font-weight: 500;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 6px 16px; border-radius: var(--radius-sm);
+    letter-spacing: 0.04em; color: var(--text);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .clock.danger { color: var(--red); border-color: rgba(226,75,74,0.4); }
+
+  .progress-bar-wrap {
+    height: 5px; background: var(--surface2);
+    border-radius: 3px; overflow: hidden; margin-bottom: 1rem;
+  }
+  .progress-bar-fill {
+    height: 100%; background: var(--blue-mid);
+    border-radius: 3px; transition: width 0.35s ease;
+  }
+
+  .q-nav-dots {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem;
+  }
+  .q-dot {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid var(--border2);
+    background: var(--surface2); color: var(--text2);
+    font-size: 11px; font-weight: 500;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.12s; user-select: none;
+  }
+  .q-dot:hover { border-color: var(--blue-mid); color: var(--blue); }
+  .q-dot.current { border-color: var(--blue-mid); color: var(--blue); font-weight: 700; background: var(--blue-light); }
+  .q-dot.answered { background: var(--teal-light); border-color: #5DCAA5; color: var(--teal); }
+  .q-dot.skipped { background: var(--amber-light); border-color: var(--amber-mid); color: var(--amber); }
+
+  .question-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 1.75rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  .q-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.1rem; flex-wrap: wrap; gap: 6px; }
+  .q-number { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; }
+  .q-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .q-tag { font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 500; }
+  .tag-balance { background: var(--teal-light); color: var(--teal); }
+  .tag-chimie { background: var(--purple-light); color: var(--purple); }
+  .tag-general { background: var(--purple-light); color: var(--purple); }
+  .tag-skipped { background: var(--amber-light); color: var(--amber); }
+
+  .q-text { font-size: 15px; line-height: 1.65; margin-bottom: 1rem; }
+  .q-formula {
+    font-family: 'DM Mono', monospace; font-size: 15px;
+    background: var(--surface2); border-left: 3px solid var(--blue-mid);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 0.8rem 1.1rem; margin-bottom: 1.1rem; color: var(--text);
+    line-height: 1.5;
+  }
+
+  .options-list { display: flex; flex-direction: column; gap: 8px; }
+  .option-btn {
+    width: 100%; text-align: left; padding: 0.75rem 1rem;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 14px; line-height: 1.5;
+    cursor: pointer; display: flex; align-items: flex-start; gap: 10px;
+    transition: border-color 0.1s, background 0.1s;
+  }
+  .option-btn:hover { border-color: var(--border2); background: var(--surface2); }
+  .option-btn.selected { border-color: var(--blue-mid); background: var(--blue-light); color: var(--blue-dark); }
+  .opt-letter {
+    width: 24px; height: 24px; border-radius: 50%; border: 1px solid currentColor;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; flex-shrink: 0; opacity: 0.55; margin-top: 1px;
+  }
+  .option-btn.selected .opt-letter { opacity: 1; background: var(--blue-mid); border-color: var(--blue-mid); color: white; }
+
+  .nav-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .btn-nav {
+    padding: 0.6rem 1.2rem; font-size: 14px; font-weight: 500;
+    border: 1px solid var(--border2); border-radius: var(--radius-sm);
+    background: var(--surface); color: var(--text);
+    cursor: pointer; font-family: 'DM Sans', sans-serif;
+    transition: background 0.1s, border-color 0.1s;
+  }
+  .btn-nav:hover:not(:disabled) { background: var(--surface2); }
+  .btn-nav:disabled { opacity: 0.38; cursor: not-allowed; }
+  .btn-skip { color: #854F0B; border-color: rgba(186,117,23,0.35); }
+  .btn-skip:hover:not(:disabled) { background: var(--amber-light) !important; }
+  .btn-submit-quiz {
+    background: var(--blue); color: white;
+    border-color: var(--blue); margin-left: auto;
+  }
+  .btn-submit-quiz:hover { background: var(--blue-dark) !important; border-color: var(--blue-dark); }
+
+  /* ── RESULTS ── */
+  .results-wrap { max-width: 700px; margin: 0 auto; }
+  .results-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 2rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 1.5rem;
+  }
+  .score-center { text-align: center; margin-bottom: 1.75rem; }
+  .score-circle {
+    width: 110px; height: 110px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 700; margin-bottom: 0.8rem;
+    border: 3px solid;
+  }
+  .score-great { border-color: var(--green-mid); color: var(--green); background: var(--green-light); }
+  .score-good { border-color: var(--blue-mid); color: var(--blue); background: var(--blue-light); }
+  .score-avg { border-color: var(--amber-mid); color: var(--amber); background: var(--amber-light); }
+  .score-low { border-color: var(--red-mid); color: var(--red); background: var(--red-light); }
+  .score-name { font-size: 15px; font-weight: 500; margin-bottom: 0.25rem; }
+  .score-time { font-size: 13px; color: var(--text2); }
+  .score-cheat { font-size: 13px; color: var(--red); margin-top: 0.4rem; font-weight: 500; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.75rem; }
+  .stat-box { background: var(--surface2); border-radius: var(--radius-sm); padding: 0.9rem; text-align: center; }
+  .stat-num { font-size: 22px; font-weight: 700; }
+  .stat-lbl { font-size: 11px; color: var(--text2); margin-top: 3px; font-weight: 500; }
+  .stat-g .stat-num { color: var(--green); }
+  .stat-r .stat-num { color: var(--red); }
+  .stat-n .stat-num { color: var(--text2); }
+
+  .rem-title {
+    font-size: 16px; font-weight: 600; margin-bottom: 1.1rem;
+    padding-bottom: 0.6rem; border-bottom: 1px solid var(--border);
+  }
+
+  .q-result { margin-bottom: 0.9rem; padding: 1rem 1.1rem; border-radius: var(--radius-sm); border: 1px solid; }
+  .q-result.correct { border-color: rgba(100,190,100,0.35); background: var(--green-light); }
+  .q-result.wrong { border-color: rgba(226,75,74,0.3); background: var(--red-light); }
+  .q-result.skipped { border-color: var(--border); background: var(--surface2); }
+
+  .qr-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 0.4rem; }
+  .qr-text { font-size: 13px; font-weight: 600; flex: 1; line-height: 1.4; }
+  .qr-badge { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
+  .badge-c { background: #C0DD97; color: #27500A; }
+  .badge-w { background: #F7C1C1; color: #791F1F; }
+  .badge-s { background: #D3D1C7; color: #444441; }
+
+  .qr-detail { font-size: 12px; color: var(--text2); margin-bottom: 0.3rem; }
+  .qr-detail strong { color: var(--text); }
+  .qr-correction { font-size: 12.5px; line-height: 1.6; margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid rgba(0,0,0,0.07); }
+  .q-result.correct .qr-correction { color: var(--green); }
+  .q-result.wrong .qr-correction { color: #7a1f1f; }
+  .q-result.skipped .qr-correction { color: var(--text2); }
+
+  .sending-notice {
+    text-align: center; font-size: 13px; color: var(--text2);
+    margin-bottom: 1rem; padding: 0.6rem;
+    background: var(--surface2); border-radius: var(--radius-sm);
+  }
+  .sent-ok { color: var(--green); font-weight: 500; }
+  .sent-err { color: var(--red-mid); }
+
+  @media (max-width: 480px) {
+    body { padding: 1rem 0.75rem 3rem; }
+    .name-fields { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr 1fr; }
+    .intro-card, .question-card, .results-card { padding: 1.25rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ANTI-CHEAT OVERLAY -->
+<div id="cheatOverlay">
+  <div class="cheat-icon">&#9888;</div>
+  <h2>Sortie de page détectée !</h2>
+  <p>Vous avez quitté la fenêtre du QCM. Cet incident est enregistré et sera transmis à votre enseignant avec vos résultats.</p>
+  <button class="btn-return" onclick="dismissCheat()">Reprendre le QCM</button>
+  <p id="cheatCountMsg"></p>
+</div>
+
+<!-- ══ INTRO ══ -->
+<div class="screen active" id="screen-intro">
+  <div class="intro-wrap">
+    <div class="intro-card">
+      <div class="chapter-badge">Physique-Chimie · Seconde</div>
+      <h1>Équilibres Nucléaires et Chimiques</h1>
+      <p class="intro-subtitle">QCM de 10 questions — niveau avancé · 5 questions sur les équations nucléaires · 5 questions sur les équations chimiques</p>
+
+      <div class="rules-block">
+        <h3>Règles de notation</h3>
+        <div class="rule-row">
+          <div class="rule-item"><div class="rule-dot dot-green"></div><span><strong>+1 pt</strong> bonne réponse</span></div>
+          <div class="rule-item"><div class="rule-dot dot-red"></div><span><strong>−0,5 pt</strong> mauvaise réponse</span></div>
+          <div class="rule-item"><div class="rule-dot dot-gray"></div><span><strong>0 pt</strong> question passée</span></div>
+        </div>
+        <p style="font-size:12px;color:#888780;margin-top:0.65rem">Vous pouvez passer une question et y revenir en cliquant sur les pastilles de navigation.</p>
+      </div>
+
+      <div class="warning-block">
+        <strong>&#128274; Avertissement anti-triche</strong>
+        Ce QCM est surveillé électroniquement. Toute sortie de page (changement d'onglet, minimisation, alt+tab, etc.) sera immédiatement détectée et consignée. Le nombre d'incidents sera transmis à votre enseignant avec votre note et votre temps. L'utilisation de documents, de calculatrices non autorisées ou de toute ressource extérieure constitue une fraude.
+      </div>
+
+      <div class="name-fields">
+        <div class="field-group">
+          <label>Prénom</label>
+          <input type="text" id="inputPrenom" placeholder="Votre prénom" oninput="checkNames()" autocomplete="off">
+        </div>
+        <div class="field-group">
+          <label>Nom</label>
+          <input type="text" id="inputNom" placeholder="Votre nom" oninput="checkNames()" autocomplete="off">
+        </div>
+      </div>
+
+      <button class="btn-start" id="btnStart" onclick="startQuiz()" disabled>
+        Commencer le QCM &#8594;
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ QUIZ ══ -->
+<div class="screen" id="screen-quiz">
+  <div class="quiz-wrap">
+    <div class="quiz-header">
+      <div class="student-label" id="studentLabel"></div>
+      <div class="clock" id="clock">00:00</div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+    </div>
+    <div class="q-nav-dots" id="qNavDots"></div>
+    <div class="question-card" id="questionCard"></div>
+    <div class="nav-row" id="navRow"></div>
+  </div>
+</div>
+
+<!-- ══ RESULTS ══ -->
+<div class="screen" id="screen-results">
+  <div class="results-wrap">
+    <div class="results-card">
+      <div class="score-center">
+        <div class="score-circle" id="scoreCircle"></div>
+        <div class="score-name" id="scoreNameEl"></div>
+        <div class="score-time" id="scoreTimeEl"></div>
+        <div class="score-cheat" id="scoreCheatEl"></div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box stat-g"><div class="stat-num" id="statC">0</div><div class="stat-lbl">Bonnes réponses</div></div>
+        <div class="stat-box stat-r"><div class="stat-num" id="statW">0</div><div class="stat-lbl">Mauvaises réponses</div></div>
+        <div class="stat-box stat-n"><div class="stat-num" id="statS">0</div><div class="stat-lbl">Passées</div></div>
+      </div>
+      <div id="sendingNotice" class="sending-notice">Envoi des résultats en cours…</div>
+      <div class="rem-title">Correction détaillée et remédiation</div>
+      <div id="remediationList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DONNÉES ───────────────────────────────────────────────────────────
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwTtY1yl-fKKLV9Wl8cOn3C6jsMECHKN0wP_ugnvNDzKV4QaJ_zYUgFDCgacgo97jqI/exec';
+
+const QUESTIONS = [
+  // ── Q1–4 : équilibre nucléaire (conservées) ──
+  {
+    id: 1, theme: 'balance',
+    text: "Quelle est la particule X manquante dans la réaction de désintégration suivante ?",
+    formula: "²³⁸₉₂U  →  ²³⁴₉₀Th  +  X",
+    options: [
+      "⁴₂He  (particule alpha)",
+      "⁰₋₁e  (électron bêta-moins)",
+      "¹₀n  (neutron)",
+      "²₁H  (deutéron)"
+    ],
+    correct: 0,
+    correction: "Conservation de A : 238 = 234 + A_X → A_X = 4. Conservation de Z : 92 = 90 + Z_X → Z_X = 2. Un noyau de nombre de masse 4 et de numéro atomique 2 est une particule alpha ⁴₂He. C'est le cœur de toute désintégration α : le noyau père perd 4 nucléons et 2 protons."
+  },
+  {
+    id: 2, theme: 'balance',
+    text: "Le carbone-14 se désintègre par émission bêta-moins. Quel est le noyau fils Y produit ?",
+    formula: "¹⁴₆C  →  Y  +  ⁰₋₁e  +  ν̄ₑ",
+    options: [
+      "¹⁴₇N  (azote-14)",
+      "¹³₆C  (carbone-13)",
+      "¹⁴₅B  (bore-14)",
+      "¹⁵₇N  (azote-15)"
+    ],
+    correct: 0,
+    correction: "En β⁻, un neutron se convertit en proton : A est conservé (14→14), Z augmente de 1 (6→7). Z = 7 correspond à l'azote (N). Le noyau fils est ¹⁴₇N. L'antineutrino ν̄ₑ ne porte ni charge ni masse baryonique, il ne modifie pas A ni Z."
+  },
+  {
+    id: 3, theme: 'balance',
+    text: "Dans cette réaction de fission, combien de neutrons X sont émis ?",
+    formula: "²³⁵₉₂U  +  ¹₀n  →  ¹⁴⁴₅₆Ba  +  ⁸⁹₃₆Kr  +  X · ¹₀n",
+    options: [
+      "3 neutrons",
+      "2 neutrons",
+      "1 neutron",
+      "4 neutrons"
+    ],
+    correct: 0,
+    correction: "Conservation de A : 235 + 1 = 144 + 89 + X → 236 = 233 + X → X = 3. Vérification de Z : 92 = 56 + 36 ✓. Cette réaction libère 3 neutrons rapides capables d'entretenir une réaction en chaîne."
+  },
+  {
+    id: 4, theme: 'balance',
+    text: "Le polonium-210 se désintègre par émission alpha. Quel est le noyau fils produit ?",
+    formula: "²¹⁰₈₄Po  →  ?  +  ⁴₂He",
+    options: [
+      "²⁰⁶₈₂Pb  (plomb-206)",
+      "²⁰⁶₈₃Bi  (bismuth-206)",
+      "²⁰⁸₈₂Pb  (plomb-208)",
+      "²⁰⁹₈₃Bi  (bismuth-209)"
+    ],
+    correct: 0,
+    correction: "A du fils = 210 − 4 = 206 ; Z du fils = 84 − 2 = 82. Z = 82 correspond au plomb (Pb). Le noyau fils est ²⁰⁶₈₂Pb. C'est l'une des étapes finales de la chaîne de désintégration de l'uranium-238."
+  },
+  // ── Q5 : équilibre nucléaire (nouvelle) ──
+  {
+    id: 5, theme: 'balance',
+    text: "Quel est le noyau fils Y produit lors de la désintégration bêta-plus du sodium-22 ?",
+    formula: "²²₁₁Na  →  Y  +  ⁰₊₁e  +  νₑ",
+    options: [
+      "²²₁₀Ne  (néon-22)",
+      "²²₁₂Mg  (magnésium-22)",
+      "²³₁₁Na  (sodium-23)",
+      "²¹₁₀Ne  (néon-21)"
+    ],
+    correct: 0,
+    correction: "En désintégration β⁺, un proton se convertit en neutron : A est conservé (22→22) et Z diminue de 1 (11→10). Z = 10 correspond au néon (Ne). Le noyau fils est ²²₁₀Ne. Le neutrino νₑ ne porte ni charge ni masse baryonique et ne modifie ni A ni Z."
+  },
+  // ── Q6–10 : équilibre d'équation chimique ──
+  {
+    id: 6, theme: 'chimie',
+    text: "Quelle est la valeur du coefficient a qui équilibre la combustion du méthane dans le dioxygène ?",
+    formula: "CH₄  +  a O₂  →  CO₂  +  2 H₂O",
+    options: [
+      "a = 2",
+      "a = 1",
+      "a = 3",
+      "a = 4"
+    ],
+    correct: 0,
+    correction: "Dénombrement des atomes d'oxygène à droite : CO₂ apporte 2 O, et 2 H₂O apporte 2×1 = 2 O, soit 4 O au total. Il faut donc 2 molécules de O₂ à gauche (2×2 = 4 O). Le coefficient a = 2. Vérification : C : 1=1 ✓ ; H : 4=4 ✓ ; O : 4=4 ✓."
+  },
+  {
+    id: 7, theme: 'chimie',
+    text: "Parmi les propositions suivantes, laquelle représente la réaction de combustion du propane C₃H₈ correctement équilibrée ?",
+    formula: "C₃H₈  +  ? O₂  →  ? CO₂  +  ? H₂O",
+    options: [
+      "C₃H₈  +  5 O₂  →  3 CO₂  +  4 H₂O",
+      "C₃H₈  +  4 O₂  →  3 CO₂  +  4 H₂O",
+      "C₃H₈  +  5 O₂  →  3 CO₂  +  3 H₂O",
+      "C₃H₈  +  6 O₂  →  3 CO₂  +  4 H₂O"
+    ],
+    correct: 0,
+    correction: "Conservation de C : 3 → 3 CO₂ ✓. Conservation de H : 8 → 4 H₂O (4×2=8) ✓. Bilan O à droite : 3×2 + 4×1 = 6 + 4 = 10, soit 5 O₂ à gauche ✓. Toutes les autres propositions ne respectent pas au moins une conservation. La bonne équation est C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O."
+  },
+  {
+    id: 8, theme: 'chimie',
+    text: "Quels sont les coefficients stœchiométriques a, b, c qui équilibrent la réaction suivante ?",
+    formula: "a Fe  +  b O₂  →  c Fe₂O₃",
+    options: [
+      "a = 4,  b = 3,  c = 2",
+      "a = 2,  b = 3,  c = 1",
+      "a = 3,  b = 2,  c = 2",
+      "a = 4,  b = 6,  c = 2"
+    ],
+    correct: 0,
+    correction: "Chaque Fe₂O₃ contient 2 Fe et 3 O. Pour 2 Fe₂O₃ : il faut 4 Fe (a=4) et 6 O soit 3 O₂ (b=3). Vérification : Fe : 4=4 ✓ ; O : 6=6 ✓. L'équation équilibrée est 4 Fe + 3 O₂ → 2 Fe₂O₃. Il s'agit de la réaction de formation de la rouille (oxyde de fer III)."
+  },
+  {
+    id: 9, theme: 'chimie',
+    text: "Dans la réaction entre le fer et l'acide chlorhydrique, quels coefficients équilibrent l'équation ?",
+    formula: "a Fe  +  b HCl  →  c FeCl₂  +  d H₂",
+    options: [
+      "a=1,  b=2,  c=1,  d=1",
+      "a=1,  b=1,  c=1,  d=1",
+      "a=2,  b=4,  c=2,  d=1",
+      "a=1,  b=2,  c=1,  d=2"
+    ],
+    correct: 0,
+    correction: "Fe : 1 à gauche, 1 dans FeCl₂ → c=1 ✓. Cl : b atomes de HCl = 2 dans FeCl₂ → b=2 ✓. H : 2 atomes de HCl = 2 dans H₂ → d=1 ✓. L'équation équilibrée est Fe + 2 HCl → FeCl₂ + H₂. Les coefficients a=1, b=2, c=1, d=1 sont corrects."
+  },
+  {
+    id: 10, theme: 'chimie',
+    text: "Quelle est la bonne équation équilibrée pour la synthèse de l'ammoniac (procédé Haber) ?",
+    formula: "N₂  +  ? H₂  ⇌  ? NH₃",
+    options: [
+      "N₂  +  3 H₂  ⇌  2 NH₃",
+      "N₂  +  2 H₂  ⇌  2 NH₃",
+      "N₂  +  3 H₂  ⇌  3 NH₃",
+      "2 N₂  +  3 H₂  ⇌  2 NH₃"
+    ],
+    correct: 0,
+    correction: "Chaque NH₃ contient 1 N et 3 H. Pour équilibrer N : 1 N₂ fournit 2 N → il faut 2 NH₃. Pour équilibrer H : 2 NH₃ nécessitent 6 H → il faut 3 H₂. Vérification : N : 2=2 ✓ ; H : 6=6 ✓. L'équation équilibrée est N₂ + 3 H₂ ⇌ 2 NH₃. C'est la réaction industrielle fondamentale pour la fabrication des engrais azotés."
+  }
+];
+
+// ─── ÉTAT ──────────────────────────────────────────────────────────────
+let currentQ   = 0;
+let answers    = new Array(10).fill(null);
+let skipped    = new Array(10).fill(false);
+let seconds    = 0;
+let timerRef   = null;
+let cheatCount = 0;
+let started    = false;
+let ended      = false;
+let studentName = '';
+
+// ─── HELPERS ───────────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function checkNames() {
+  const p = document.getElementById('inputPrenom').value.trim();
+  const n = document.getElementById('inputNom').value.trim();
+  document.getElementById('btnStart').disabled = !(p && n);
+}
+
+// ─── DÉMARRAGE ─────────────────────────────────────────────────────────
+function startQuiz() {
+  const p = document.getElementById('inputPrenom').value.trim();
+  const n = document.getElementById('inputNom').value.trim();
+  studentName = p + ' ' + n;
+  started = true;
+  document.getElementById('studentLabel').textContent = '👤 ' + studentName;
+  showScreen('screen-quiz');
+  renderQuestion();
+  renderDots();
+  timerRef = setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', onHide);
+  window.addEventListener('blur', onBlur);
+}
+
+function tick() {
+  seconds++;
+  const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+  const s = String(seconds % 60).padStart(2, '0');
+  const el = document.getElementById('clock');
+  el.textContent = m + ':' + s;
+  if (seconds > 1200) el.classList.add('danger');
+}
+
+// ─── ANTI-TRICHE ───────────────────────────────────────────────────────
+function onHide() {
+  if (!started || ended) return;
+  if (document.visibilityState === 'hidden') fireCheat();
+}
+function onBlur() {
+  if (!started || ended) return;
+  fireCheat();
+}
+function fireCheat() {
+  cheatCount++;
+  document.getElementById('cheatOverlay').classList.add('visible');
+  document.getElementById('cheatCountMsg').textContent =
+    'Incidents enregistrés : ' + cheatCount;
+}
+function dismissCheat() {
+  document.getElementById('cheatOverlay').classList.remove('visible');
+}
+
+// ─── RENDU QUESTION ────────────────────────────────────────────────────
+function renderDots() {
+  const container = document.getElementById('qNavDots');
+  container.innerHTML = '';
+  const answered = answers.filter((a,i) => a !== null || skipped[i]).length;
+  document.getElementById('progressBar').style.width = (answered / 10 * 100) + '%';
+
+  QUESTIONS.forEach((q, i) => {
+    const d = document.createElement('div');
+    d.className = 'q-dot';
+    d.textContent = i + 1;
+    if (i === currentQ) d.classList.add('current');
+    if (answers[i] !== null) d.classList.add('answered');
+    else if (skipped[i]) d.classList.add('skipped');
+    d.onclick = () => { currentQ = i; renderQuestion(); renderDots(); };
+    container.appendChild(d);
+  });
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  const tagClass = q.theme === 'balance' ? 'tag-balance' : q.theme === 'chimie' ? 'tag-chimie' : 'tag-general';
+  const tagLabel = q.theme === 'balance' ? 'Équilibre nucléaire' : q.theme === 'chimie' ? 'Équation chimique' : 'Transformations nucléaires';
+  const skipTag  = skipped[currentQ] ? '<span class="q-tag tag-skipped">Passée</span>' : '';
+  const formulaHtml = q.formula
+    ? `<div class="q-formula">${q.formula}</div>` : '';
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const optsHtml = q.options.map((opt, i) => `
+    <button class="option-btn ${answers[currentQ] === i ? 'selected' : ''}" onclick="selectAnswer(${i})">
+      <span class="opt-letter">${letters[i]}</span>${opt}
+    </button>`).join('');
+
+  document.getElementById('questionCard').innerHTML = `
+    <div class="q-meta">
+      <span class="q-number">Question ${currentQ + 1} &nbsp;/&nbsp; 10</span>
+      <div class="q-tags"><span class="q-tag ${tagClass}">${tagLabel}</span>${skipTag}</div>
+    </div>
+    <p class="q-text">${q.text}</p>
+    ${formulaHtml}
+    <div class="options-list">${optsHtml}</div>
+  `;
+
+  const allDone = answers.every((a, i) => a !== null || skipped[i]);
+  document.getElementById('navRow').innerHTML = `
+    <button class="btn-nav" onclick="prevQ()" ${currentQ === 0 ? 'disabled' : ''}>&#8592; Précédent</button>
+    <button class="btn-nav btn-skip" onclick="skipQ()">Passer &#8594;</button>
+    ${currentQ < 9 ? '<button class="btn-nav" onclick="nextQ()">Suivant &#8594;</button>' : ''}
+    ${allDone ? '<button class="btn-nav btn-submit-quiz" onclick="submitQuiz()">Valider le QCM &#10003;</button>' : ''}
+  `;
+}
+
+function selectAnswer(idx) {
+  answers[currentQ] = idx;
+  skipped[currentQ] = false;
+  renderQuestion();
+  renderDots();
+  // Auto-avance vers prochaine non-répondue
+  setTimeout(() => {
+    const next = answers.findIndex((a, i) => a === null && !skipped[i] && i > currentQ);
+    if (next !== -1) { currentQ = next; renderQuestion(); renderDots(); }
+  }, 280);
+}
+
+function prevQ() { if (currentQ > 0) { currentQ--; renderQuestion(); renderDots(); } }
+function nextQ() { if (currentQ < 9) { currentQ++; renderQuestion(); renderDots(); } }
+function skipQ() {
+  if (answers[currentQ] !== null) answers[currentQ] = null;
+  skipped[currentQ] = true;
+  if (currentQ < 9) currentQ++;
+  renderQuestion(); renderDots();
+}
+
+// ─── VALIDATION ────────────────────────────────────────────────────────
+function submitQuiz() {
+  const allDone = answers.every((a, i) => a !== null || skipped[i]);
+  if (!allDone) { alert('Veuillez répondre à toutes les questions ou les passer.'); return; }
+  clearInterval(timerRef);
+  ended = true;
+  document.removeEventListener('visibilitychange', onHide);
+  window.removeEventListener('blur', onBlur);
+  showResults();
+  sendToSheets();
+}
+
+// ─── RÉSULTATS ─────────────────────────────────────────────────────────
+function showResults() {
+  let correct = 0, wrong = 0, skip = 0, score = 0;
+  QUESTIONS.forEach((q, i) => {
+    if (answers[i] === null) { skip++; }
+    else if (answers[i] === q.correct) { correct++; score += 1; }
+    else { wrong++; score -= 0.5; }
+  });
+
+  const circle = document.getElementById('scoreCircle');
+  circle.textContent = score.toFixed(1) + ' / 10';
+  circle.className = 'score-circle';
+  if (score >= 8) circle.classList.add('score-great');
+  else if (score >= 6) circle.classList.add('score-good');
+  else if (score >= 4) circle.classList.add('score-avg');
+  else circle.classList.add('score-low');
+
+  const m = Math.floor(seconds / 60), s = seconds % 60;
+  document.getElementById('scoreNameEl').textContent = studentName;
+  document.getElementById('scoreTimeEl').textContent = `Durée : ${m} min ${s} s`;
+  if (cheatCount > 0)
+    document.getElementById('scoreCheatEl').textContent =
+      '⚠ ' + cheatCount + ' sortie(s) de page détectée(s) — signalé à l\'enseignant';
+
+  document.getElementById('statC').textContent = correct;
+  document.getElementById('statW').textContent = wrong;
+  document.getElementById('statS').textContent = skip;
+
+  const rem = document.getElementById('remediationList');
+  rem.innerHTML = '';
+  QUESTIONS.forEach((q, i) => {
+    let status, badgeClass, badgeLabel;
+    if (answers[i] === null) { status = 'skipped'; badgeClass = 'badge-s'; badgeLabel = '0 pt — Passée'; }
+    else if (answers[i] === q.correct) { status = 'correct'; badgeClass = 'badge-c'; badgeLabel = '+1 pt ✓'; }
+    else { status = 'wrong'; badgeClass = 'badge-w'; badgeLabel = '−0,5 pt ✗'; }
+
+    const userAns = answers[i] !== null ? q.options[answers[i]] : '—';
+    const corrAns = q.options[q.correct];
+    const showUser = status !== 'skipped'
+      ? `<div class="qr-detail">Votre réponse : <strong>${userAns}</strong></div>` : '';
+    const showCorr = status !== 'correct'
+      ? `<div class="qr-detail">Bonne réponse : <strong>${corrAns}</strong></div>` : '';
+
+    const div = document.createElement('div');
+    div.className = 'q-result ' + status;
+    div.innerHTML = `
+      <div class="qr-header">
+        <div class="qr-text">Q${i + 1}. ${q.text}</div>
+        <span class="qr-badge ${badgeClass}">${badgeLabel}</span>
+      </div>
+      ${showUser}${showCorr}
+      <div class="qr-correction">${q.correction}</div>
+    `;
+    rem.appendChild(div);
+  });
+
+  showScreen('screen-results');
+}
+
+// ─── ENVOI GOOGLE SHEETS ───────────────────────────────────────────────
+function sendToSheets() {
+  const notice = document.getElementById('sendingNotice');
+  const parts = studentName.split(' ');
+  let correct = 0, wrong = 0, skip = 0, score = 0;
+  QUESTIONS.forEach((q, i) => {
+    if (answers[i] === null) skip++;
+    else if (answers[i] === q.correct) { correct++; score += 1; }
+    else { wrong++; score -= 0.5; }
+  });
+
+  const payload = {
+    prenom:            parts[0] || '',
+    nom:               parts.slice(1).join(' ') || '',
+    score:             score.toFixed(1),
+    note_sur_10:       score.toFixed(1),
+    bonnes_reponses:   correct,
+    mauvaises_reponses: wrong,
+    questions_passees: skip,
+    temps_secondes:    seconds,
+    temps_formate:     Math.floor(seconds/60) + 'min ' + (seconds%60) + 's',
+    sorties_page:      cheatCount,
+    date:              new Date().toLocaleString('fr-FR'),
+    timestamp:         new Date().toISOString()
+  };
+
+  // Envoi en no-cors (Apps Script) — mode le plus fiable
+  fetch(GOOGLE_SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+  .then(() => {
+    notice.innerHTML = '<span class="sent-ok">✓ Résultats transmis à l\'enseignant.</span>';
+  })
+  .catch(() => {
+    notice.innerHTML = '<span class="sent-err">⚠ Échec de l\'envoi (vérifiez la connexion).</span>';
+  });
+}
+</script>
+</body>
+</html>
